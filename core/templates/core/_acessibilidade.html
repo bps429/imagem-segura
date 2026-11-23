@@ -1,0 +1,21 @@
+{% load static %}
+{% comment %}
+Barra de acessibilidade (tamanho do texto e alto contraste) e widget VLibras, incluídos em todas as telas.
+A escolha fica guardada no navegador de quem usa (localStorage), não no banco.
+{% endcomment %}
+<aside class="barra-acess" aria-label="Recursos de acessibilidade"><div role="toolbar" aria-label="Recursos de acessibilidade" style="display:contents">
+  <span class="rotulo" aria-hidden="true">Acessibilidade:</span>
+  <button type="button" data-fonte="-1" aria-label="Diminuir o tamanho do texto">A−</button>
+  <button type="button" data-fonte="0" aria-label="Tamanho normal do texto">A</button>
+  <button type="button" data-fonte="1" aria-label="Aumentar o tamanho do texto">A+</button>
+  <button type="button" id="btContraste" aria-pressed="false">Alto contraste</button>
+</div></aside>
+
+
+<!-- VLibras: tradutor de português para Libras do Governo Federal (vlibras.gov.br) -->
+<div vw class="enabled">
+  <div vw-access-button class="active"></div>
+  <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
+</div>
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script src="{% static 'core/acessibilidade.js' %}"></script>

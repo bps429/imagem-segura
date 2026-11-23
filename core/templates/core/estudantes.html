@@ -1,0 +1,92 @@
+{% extends "core/base.html" %}
+{% block titulo %}Estudantes{% endblock %}
+{% block conteudo %}
+<h2>Estudantes</h2>
+<p class="legenda">{{ total_matriculados }} crianças matriculadas. Quem sai da unidade não é apagado: fica registrado com a data de saída, e os termos dele(a) continuam guardados como prova.</p>
+
+{% if pode_gerenciar %}
+<div class="cartao">
+  <details class="cadastro" {% if abrir_cadastro %}open{% endif %}>
+    <summary>Cadastrar criança</summary>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="campos">
+        {% for campo in form %}
+        <div>
+          <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if not campo.field.required %} <span style="font-weight:400;color:var(--tinta-fraca)">(opcional)</span>{% endif %}</label>
+          {{ campo }}
+          {% for e in campo.errors %}<div class="erro-campo" id="erro-{{ campo.name }}">{{ e }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      <button class="acao" type="submit">Cadastrar</button>
+    </form>
+  </details>
+</div>
+{% endif %}
+
+<div class="cartao">
+  <form method="get" class="filtros">
+    <div>
+      <label for="fTurma">Turma</label>
+      <select id="fTurma" name="turma">
+        <option value="">Todas as turmas</option>
+        {% for t, n in turmas %}
+        <option value="{{ t.id }}" {% if t.id|stringformat:"s" == turma_id %}selected{% endif %}>{{ t.nome }} ({{ n }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="fSituacao">Situação</label>
+      <select id="fSituacao" name="situacao">
+        <option value="matriculados" {% if situacao == 'matriculados' %}selected{% endif %}>Matriculados</option>
+        <option value="saidas" {% if situacao == 'saidas' %}selected{% endif %}>Saíram da unidade</option>
+        <option value="todos" {% if situacao == 'todos' %}selected{% endif %}>Todos</option>
+      </select>
+    </div>
+    <div style="flex:0;min-width:auto"><button class="acao secundaria" type="submit">Filtrar</button></div>
+  </form>
+</div>
+
+<div class="cartao tabela">
+  <table>
+    <thead><tr>
+      <th scope="col">Criança</th><th scope="col">Nascimento</th><th scope="col">Turma</th>
+      <th scope="col">Responsável</th><th scope="col">Situação</th>
+      {% if pode_gerenciar %}<th scope="col"><span class="sr">Ação</span></th>{% endif %}
+    </tr></thead>
+    <tbody>
+    {% for e in lista %}
+      <tr>
+        <td>{{ e.nome }}</td>
+        <td>{{ e.data_nascimento|date:"d/m/Y"|default:"—" }}</td>
+        <td>{{ e.turma.nome }}</td>
+        <td>{% for r in e.responsaveis.all %}{{ r.nome }}{% if r.telefone %}<br><span class="resp">{{ r.telefone }}</span>{% endif %}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</td>
+        <td>{% if e.ativo %}<span class="selo ok">Matriculado</span>{% else %}<span class="selo nao">Saiu em {{ e.data_saida|date:"d/m/Y" }}</span>{% endif %}</td>
+        {% if pode_gerenciar %}
+        <td>
+          {% if e.ativo %}
+          <form method="post" action="{% url 'dar_saida' e.pk %}" class="form-saida"
+                onsubmit="return confirm('Registrar a saída de {{ e.nome|escapejs }}? O histórico dela(e) fica guardado.');">
+            {% csrf_token %}
+            <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+            <input type="date" name="data_saida" value="{{ hoje|date:'Y-m-d' }}" aria-label="Data de saída de {{ e.nome }}">
+            <button class="acao perigo pequena" type="submit">Dar saída</button>
+          </form>
+          {% else %}
+          <form method="post" action="{% url 'reativar' e.pk %}" class="form-saida">
+            {% csrf_token %}
+            <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+            <button class="acao secundaria pequena" type="submit">Reativar</button>
+          </form>
+          {% endif %}
+        </td>
+        {% endif %}
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="vazio">Nenhuma criança nesta seleção.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

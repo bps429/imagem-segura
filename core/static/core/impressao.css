@@ -1,0 +1,26 @@
+/* Autorizei — impressão dos termos (Anexo III) e folha de entrega, em A4 */
+body{margin:0;background:#eef1f4;font-family:Georgia,serif;color:#16202b}
+.barra-impressao{position:sticky;top:0;background:#0f5c63;color:#fff;padding:12px 20px;font-family:"Segoe UI",sans-serif;font-size:14px;display:flex;gap:14px;align-items:center;justify-content:space-between}
+.barra-impressao button{background:#fff;color:#0f5c63;border:none;border-radius:7px;padding:9px 18px;font-weight:600;cursor:pointer;font-size:14px}
+.folha{background:#fff;max-width:760px;margin:20px auto;padding:36px 44px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.termo{font-size:12px;line-height:1.45;text-align:justify}
+.termo p{margin:0 0 8px}
+.termo h2{text-align:center;font-size:13.5px;margin:0 0 14px;text-transform:uppercase}
+.quadro{border:1px solid #333;padding:11px;margin:12px 0}
+.quadro div{padding:3px 0;border-bottom:1px dotted #bbb}
+.quadro div:last-child{border-bottom:none}
+.miudo{font-size:11.5px}
+.rodape{margin-top:16px;border-top:1px solid #999;padding-top:7px;font-size:11px;display:flex;justify-content:space-between;font-family:Consolas,monospace}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-family:"Segoe UI",Arial,sans-serif}
+.cod{font-family:Consolas,"Courier New",monospace}
+th,td{border:1px solid #999;padding:6px 8px;text-align:left}
+.vazio{font-family:"Segoe UI",sans-serif;text-align:center;padding:40px}
+@media print{
+  body{background:#fff}
+  .barra-impressao{display:none}
+  .folha{box-shadow:none;margin:0;padding:0;max-width:none;page-break-after:always}
+  .folha:last-child{page-break-after:auto}
+  .termo{font-size:10pt}
+  @page{size:A4;margin:14mm}
+  @page{size:A4;margin:16mm}
+}

@@ -1,0 +1,51 @@
+{% extends "core/base.html" %}
+{% block titulo %}{{ p.nome }}{% endblock %}
+{% block conteudo %}
+<p class="legenda" style="margin-bottom:6px"><a href="{% url 'projetos' %}">← Projetos e termos</a></p>
+<h2>{{ p.nome }}</h2>
+<p class="legenda">{{ p.get_situacao_display }} · vigência de {{ p.inicio|date:"d/m/Y" }} a {{ p.validade|date:"d/m/Y" }} · <a href="{% url 'admin:core_projeto_change' p.pk %}">editar projeto</a></p>
+
+<div class="cartao">
+  <h3>O que vai impresso no termo</h3>
+  <p style="margin:0 0 6px"><strong>Finalidade:</strong> {{ p.finalidade }}</p>
+  <p style="margin:0 0 6px"><strong>Canais autorizados:</strong>
+    {% for c in canais_termo %}{{ c.nome }}{% if c.endereco %} ({{ c.endereco }}){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}<span class="selo nao">nenhum canal ativo que exija termo</span>{% endfor %}</p>
+  <p style="margin:0"><strong>Validade:</strong> até {{ p.validade|date:"d/m/Y" }}</p>
+  {% if not canais_termo %}
+  <div class="nota">Os canais deste projeto são internos ou estão inativos. Uso interno independe de consentimento (art. 2º, § 1º), então não há termo a gerar.</div>
+  {% endif %}
+</div>
+
+<div class="cartao tabela">
+  <h3>Turmas participantes</h3>
+  <table>
+    <thead><tr><th scope="col">Turma</th><th scope="col">Matriculados</th><th scope="col">Termos gerados</th><th scope="col">Devolvidos</th><th scope="col"><span class="sr">Imprimir</span></th></tr></thead>
+    <tbody>
+    {% for x in turmas %}
+      <tr>
+        <td>{{ x.turma.nome }}</td>
+        <td>{{ x.matriculados }}</td>
+        <td>{{ x.termos }}</td>
+        <td>{{ x.devolvidos }}</td>
+        <td>{% if x.termos %}<a href="{% url 'imprimir_termos' p.pk %}?turma={{ x.turma.pk }}" target="_blank">imprimir</a> · <a href="{% url 'devolucao' %}?projeto={{ p.pk }}&turma={{ x.turma.pk }}">dar baixa</a>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">Nenhuma turma marcada no projeto. Marque as turmas em "editar projeto".</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="botoes">
+    {% if canais_termo and pendentes_de_gerar %}
+    <form method="post">{% csrf_token %}
+      <button class="acao" type="submit">Gerar {{ pendentes_de_gerar }} termo{{ pendentes_de_gerar|pluralize }}</button>
+    </form>
+    {% endif %}
+    {% if turmas %}
+    <a class="acao secundaria" href="{% url 'imprimir_termos' p.pk %}" target="_blank">Imprimir todos</a>
+    <a class="acao secundaria" href="{% url 'imprimir_termos' p.pk %}?pendentes=1" target="_blank">Imprimir só os não devolvidos</a>
+    {% endif %}
+  </div>
+  <div class="nota">Gerar de novo não duplica nada: só cria termo para quem ainda não tem (por exemplo, uma criança que entrou depois). Cada termo sai com um código no rodapé, usado depois para dar baixa na devolução.</div>
+</div>
+{% endblock %}

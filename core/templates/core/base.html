@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}Autorizei{% endblock %} | Unidade Modelo</title>
+<link rel="stylesheet" href="{% static 'core/estilo.css' %}">
+<link rel="stylesheet" href="{% static 'core/acessibilidade.css' %}">
+</head>
+<body data-pagina="{{ aba|default:'' }}">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+{% include "core/_acessibilidade.html" %}
+
+<header class="topo zoomavel">
+  <div>
+    <h1>Gestão Escolar de Autorizações de Uso de Imagem
+      <span class="sub">Unidade Modelo · Portaria Municipal de Uso de Imagem</span></h1>
+  </div>
+  <div class="usuario">
+    {{ user.get_username }}
+    <form method="post" action="{% url 'sair' %}">{% csrf_token %}<button type="submit">Sair</button></form><br>
+    <span class="cracha">{% if user.perfil %}Perfil: {{ user.perfil.get_tipo_display }}{% elif user.is_superuser %}Administração técnica{% endif %}</span>
+  </div>
+</header>
+
+<nav class="abas zoomavel" aria-label="Seções do sistema">
+  <a href="{% url 'painel' %}" {% if aba == 'painel' %}aria-current="page"{% endif %}>Painel</a>
+  <a href="{% url 'estudantes' %}" {% if aba == 'estudantes' %}aria-current="page"{% endif %}>Estudantes</a>
+  <a href="{% url 'devolucao' %}" {% if aba == 'devolucao' %}aria-current="page"{% endif %}>{% if user.is_superuser or user.perfil.pode_gerenciar %}Devolução de termos{% else %}Situação dos termos{% endif %}</a>
+  {% if user.is_superuser or user.perfil.pode_gerenciar %}<a href="{% url 'antes_de_postar' %}" {% if aba == 'postar' %}aria-current="page"{% endif %}>Antes de postar</a>{% endif %}
+  {% if user.is_superuser or user.perfil.pode_gerenciar %}<a href="{% url 'revogacao' %}" {% if aba == 'revogacao' %}aria-current="page"{% endif %}>Registrar revogação</a>{% endif %}
+  {% if user.is_superuser or user.perfil.pode_gerenciar %}<a href="{% url 'projetos' %}" {% if aba == 'projetos' %}aria-current="page"{% endif %}>Projetos e termos</a>{% endif %}
+  {% if user.is_staff %}<a href="{% url 'admin:index' %}">Área administrativa</a>{% endif %}
+</nav>
+
+<main id="conteudo" class="zoomavel">
+  {% for m in messages %}<div class="mensagem {{ m.tags }}" role="{% if m.tags == 'error' %}alert{% else %}status{% endif %}">{{ m }}</div>{% endfor %}
+  {% block conteudo %}{% endblock %}
+</main>
+
+<footer class="zoomavel"><a href="{% url 'api_documentacao' %}">Documentação da API</a> · Autorizei · o sistema não armazena fotos nem digitalizações; o termo assinado fica arquivado em papel na unidade (art. 5º).</footer>
+</body>
+</html>

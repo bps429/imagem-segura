@@ -1,0 +1,67 @@
+{% extends "core/base.html" %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<h2>Painel da unidade</h2>
+<p class="legenda">O que exige ação hoje, {{ hoje|date:"d/m/Y" }}. Os números são recalculados a cada acesso: um termo vencido ou revogado deixa de contar como válido na mesma hora.</p>
+
+<div class="indicadores">
+  <div class="ind"><div class="num">{{ matriculados }}</div><div class="rot">crianças matriculadas</div></div>
+  <div class="ind"><div class="num">{{ n_validos }}</div><div class="rot">termos válidos (assinados e no prazo)</div></div>
+  <div class="ind aten"><div class="num">{{ n_aguardando }}</div><div class="rot">termos aguardando devolução</div></div>
+  <div class="ind aten"><div class="num">{{ n_vencendo }}</div><div class="rot">vencem nos próximos 30 dias</div></div>
+  <div class="ind rui"><div class="num">{{ n_revogados }}</div><div class="rot">autorizações revogadas</div></div>
+</div>
+
+<div class="cartao tabela">
+  <h3>Cobertura por turma{% if projeto_sel %} — {{ projeto_sel.nome }}{% endif %}</h3>
+  {% if projetos %}
+  {% if projetos|length > 1 %}
+  <form method="get" class="filtros">
+    <div><label for="fProjeto">Projeto</label>
+      <select id="fProjeto" name="projeto">
+        {% for p in projetos %}<option value="{{ p.pk }}" {% if p.pk|stringformat:"s" == projeto_id %}selected{% endif %}>{{ p.nome }}</option>{% endfor %}
+      </select></div>
+    <button class="acao secundaria" type="submit">Ver</button>
+  </form>
+  {% endif %}
+  <table>
+    <thead><tr><th scope="col">Turma</th><th scope="col">Válidos</th><th scope="col">Cobertura</th><th scope="col">Pendências</th></tr></thead>
+    <tbody>
+    {% for x in cobertura %}
+      <tr>
+        <td>{{ x.turma.nome }}</td>
+        <td>{{ x.validos }} de {{ x.matriculados }}</td>
+        <td><span class="barra" aria-hidden="true"><i style="width:{{ x.pct }}%"></i></span>{{ x.pct }}%</td>
+        <td class="pend">
+          {% if x.aguardando %}<a href="{% url 'devolucao' %}?projeto={{ projeto_sel.pk }}&turma={{ x.turma.pk }}"><span class="selo at">{{ x.aguardando }} aguardando</span></a> {% endif %}
+          {% if x.sem_termo %}<span class="selo nao">{{ x.sem_termo }} sem termo</span> {% endif %}
+          {% if x.revogados %}<span class="selo nao">{{ x.revogados }} revogado{{ x.revogados|pluralize }}</span>{% endif %}
+          {% if not x.aguardando and not x.sem_termo and not x.revogados %}<span class="selo ok">Completa</span>{% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">Nenhuma turma neste projeto.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="nota">"Sem termo" costuma ser criança que entrou depois da geração dos termos. {% if user.is_superuser or user.perfil.pode_gerenciar %}Na página do projeto, "Gerar" cria só os que faltam.{% endif %}</div>
+  {% else %}
+  <p>Nenhum termo gerado ainda.</p>
+  {% endif %}
+</div>
+
+<div class="cartao tabela">
+  <h3>Termos que vencem nos próximos 30 dias</h3>
+  <table>
+    <thead><tr><th scope="col">Código</th><th scope="col">Criança</th><th scope="col">Turma</th><th scope="col">Projeto</th><th scope="col">Vence em</th></tr></thead>
+    <tbody>
+    {% for t in vencendo %}
+      <tr><td><span class="cod">{{ t.codigo }}</span></td><td>{{ t.estudante.nome }}</td><td>{{ t.estudante.turma.nome }}</td><td>{{ t.projeto.nome }}</td><td>{{ t.validade|date:"d/m/Y" }}</td></tr>
+    {% empty %}
+      <tr><td colspan="5" style="color:var(--tinta-fraca)">Nenhum termo vence nos próximos 30 dias.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="nota">No papel, nenhum destes avisaria. Um termo vencido continua parecendo válido dentro da pasta.</div>
+</div>
+{% endblock %}

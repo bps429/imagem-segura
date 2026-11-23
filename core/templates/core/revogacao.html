@@ -1,0 +1,89 @@
+{% extends "core/base.html" %}
+{% block titulo %}Registrar revogação{% endblock %}
+{% block conteudo %}
+<h2>Registrar revogação</h2>
+<p class="legenda">Art. 3º, § 4º: a família pode revogar a qualquer tempo, por qualquer meio, de forma gratuita e facilitada. O registro da revogação nunca é apagado.</p>
+
+<div class="cartao">
+  <h3>1. Criança</h3>
+  <form method="get" class="filtros">
+    <div>
+      <label for="fEstudante">Escolha a criança</label>
+      <select id="fEstudante" name="estudante" required>
+        <option value="">—</option>
+        {% for turma, lista in grupos %}
+        <optgroup label="{{ turma }}">
+          {% for e in lista %}<option value="{{ e.pk }}" {% if estudante and e.pk == estudante.pk %}selected{% endif %}>{{ e.nome }}{% if not e.ativo %} (saiu){% endif %}</option>{% endfor %}
+        </optgroup>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="flex:0;min-width:auto"><button class="acao secundaria" type="submit">Ver termos</button></div>
+  </form>
+</div>
+
+{% if estudante %}
+<div class="cartao">
+  <h3>2. Termos de {{ estudante.nome }} ({{ estudante.turma.nome }})</h3>
+  {% if termos_abertos %}
+  <form method="post" onsubmit="return confirm('Registrar a revogação? O registro não pode ser apagado depois.');">
+    {% csrf_token %}
+    <input type="hidden" name="estudante" value="{{ estudante.pk }}">
+    <p style="margin:0 0 10px;font-size:14px">Marque os termos que a família quer revogar. Se ela disse "não quero mais foto em nada", deixe todos marcados.</p>
+    <ul class="termos-rev">
+      {% for t in termos_abertos %}
+      <li><label>
+        <input type="checkbox" name="termo" value="{{ t.pk }}" checked>
+        <span class="cod">{{ t.codigo }}</span>
+        <span>{{ t.projeto.nome }}</span>
+        {% if t.devolvido_em %}<span class="selo ok">Assinado</span>{% else %}<span class="selo at">Não devolvido</span>{% endif %}
+        <span style="color:var(--tinta-fraca);font-size:13px">validade {{ t.validade|date:"d/m/Y" }}</span>
+      </label></li>
+      {% endfor %}
+    </ul>
+    <div class="campos">
+      <div>
+        <label for="meio">Como o aviso chegou</label>
+        <select id="meio" name="meio" required>
+          <option value="">Escolha</option>
+          {% for v, rotulo in meios %}<option value="{{ v }}">{{ rotulo }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="data">Data do aviso</label>
+        <input type="date" id="data" name="data" value="{{ hoje|date:'Y-m-d' }}" required>
+      </div>
+      <div>
+        <label for="observacao">Observação <span style="font-weight:400;color:var(--tinta-fraca)">(opcional)</span></label>
+        <input type="text" id="observacao" name="observacao" maxlength="200" placeholder="Ex.: mãe avisou na entrada">
+      </div>
+    </div>
+    <button class="acao" type="submit">Registrar revogação</button>
+  </form>
+  {% else %}
+  <p style="margin:0">Esta criança não tem termo em aberto. Ou nenhum termo foi gerado para ela, ou todos já foram revogados.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="cartao tabela">
+  <h3>Revogações registradas</h3>
+  <table>
+    <thead><tr><th scope="col">Data</th><th scope="col">Criança</th><th scope="col">Turma</th><th scope="col">Termo</th><th scope="col">Como chegou</th><th scope="col">Registrada por</th></tr></thead>
+    <tbody>
+    {% for r in historico %}
+      <tr>
+        <td>{{ r.data|date:"d/m/Y" }}</td>
+        <td>{{ r.termo.estudante.nome }}</td>
+        <td>{{ r.termo.estudante.turma.nome }}</td>
+        <td><span class="cod">{{ r.termo.codigo }}</span> {{ r.termo.projeto.nome }}</td>
+        <td>{{ r.get_meio_display }}{% if r.observacao %}<br><span style="font-size:13px;color:var(--tinta-fraca)">{{ r.observacao }}</span>{% endif %}</td>
+        <td>{{ r.recebida_por.get_username }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" style="color:var(--tinta-fraca)">Nenhuma revogação registrada.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

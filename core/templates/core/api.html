@@ -1,0 +1,65 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block titulo %}Documentação da API{% endblock %}
+{% block conteudo %}
+<h2>Documentação da API</h2>
+<p class="legenda">A API devolve os dados do sistema em formato JSON, para que outros programas possam consultá-los. As regras de acesso são as mesmas das telas: é preciso estar logado, a professora só enxerga as turmas dela e só gestão e secretaria podem registrar informações.</p>
+
+<div class="cartao">
+  <h3>Respostas de erro</h3>
+  <dl style="display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0">
+    <dt><code>401</code></dt><dd>não autenticado: faça login no sistema</dd>
+    <dt><code>403</code></dt><dd>perfil sem permissão para essa operação</dd>
+    <dt><code>400</code></dt><dd>dados enviados em formato inválido</dd>
+    <dt><code>404</code></dt><dd>registro inexistente ou fora das turmas do seu perfil</dd>
+    <dt><code>409</code></dt><dd>conflito: por exemplo, termo que já tinha devolução registrada</dd>
+  </dl>
+</div>
+
+<section class="endpoint" aria-labelledby="e1"><h3 id="e1"><span class="metodo GET">GET</span><span class="rota">/api/painel/</span></h3>
+  <div class="corpo">Os cinco indicadores do Painel, calculados na hora.
+    <dl><dt>Acesso</dt><dd>todos os perfis (professora: só as turmas dela)</dd></dl>
+    <button class="acao secundaria pequena experimentar" type="button" data-url="{% url 'api_painel' %}" style="margin-top:10px">Experimentar</button>
+    <pre hidden aria-live="polite"></pre></div></section>
+
+<section class="endpoint" aria-labelledby="e2"><h3 id="e2"><span class="metodo GET">GET</span><span class="rota">/api/estudantes/</span></h3>
+  <div class="corpo">Lista de crianças.
+    <dl><dt>Parâmetros</dt><dd><code>turma</code> (id, opcional) · <code>situacao</code>: <code>matriculados</code> (padrão), <code>saidas</code> ou <code>todos</code></dd>
+        <dt>Acesso</dt><dd>todos os perfis (professora: só as turmas dela)</dd></dl>
+    <button class="acao secundaria pequena experimentar" type="button" data-url="{% url 'api_estudantes' %}" style="margin-top:10px">Experimentar</button>
+    <pre hidden aria-live="polite"></pre></div></section>
+
+<section class="endpoint" aria-labelledby="e3"><h3 id="e3"><span class="metodo GET">GET</span><span class="rota">/api/estudantes/&lt;id&gt;/</span></h3>
+  <div class="corpo">Dados de uma criança e a situação de cada termo dela. O contato dos responsáveis só aparece para gestão e secretaria (art. 5º, minimização).
+    <dl><dt>Acesso</dt><dd>todos os perfis (professora: só as turmas dela)</dd></dl></div></section>
+
+<section class="endpoint" aria-labelledby="e4"><h3 id="e4"><span class="metodo GET">GET</span><span class="rota">/api/termos/</span></h3>
+  <div class="corpo">Lista de termos com a situação calculada: <code>valido</code>, <code>aguardando</code>, <code>vencido</code> ou <code>revogado</code>.
+    <dl><dt>Parâmetros</dt><dd><code>projeto</code> (id) · <code>turma</code> (id) · <code>situacao</code> — todos opcionais</dd>
+        <dt>Acesso</dt><dd>todos os perfis (professora: só as turmas dela)</dd></dl>
+    <button class="acao secundaria pequena experimentar" type="button" data-url="{% url 'api_termos' %}?situacao=valido" style="margin-top:10px">Experimentar (só válidos)</button>
+    <pre hidden aria-live="polite"></pre></div></section>
+
+<section class="endpoint" aria-labelledby="e5"><h3 id="e5"><span class="metodo POST">POST</span><span class="rota">/api/termos/&lt;codigo&gt;/devolucao/</span></h3>
+  <div class="corpo">Registra a devolução do termo assinado, com a data de hoje e o usuário logado. Responde <code>409</code> se o termo já tinha baixa.
+    <dl><dt>Acesso</dt><dd>gestão e secretaria</dd></dl></div></section>
+
+<section class="endpoint" aria-labelledby="e6"><h3 id="e6"><span class="metodo GET">GET</span><span class="rota">/api/projetos/</span></h3>
+  <div class="corpo">Projetos não encerrados, com canais e turmas. Usado pela tela "Antes de postar".
+    <dl><dt>Acesso</dt><dd>gestão e secretaria</dd></dl></div></section>
+
+<section class="endpoint" aria-labelledby="e7"><h3 id="e7"><span class="metodo GET">GET</span><span class="rota">/api/turmas/&lt;id&gt;/estudantes/</span></h3>
+  <div class="corpo">Crianças matriculadas numa turma. Usado pela tela "Antes de postar".
+    <dl><dt>Acesso</dt><dd>gestão e secretaria</dd></dl></div></section>
+
+<section class="endpoint" aria-labelledby="e8"><h3 id="e8"><span class="metodo POST">POST</span><span class="rota">/api/verificar/</span></h3>
+  <div class="corpo">Diz quem pode e quem não pode aparecer numa publicação, com o motivo de cada bloqueio.
+    <dl><dt>Corpo (JSON)</dt><dd><code>{"projeto": 1, "canal": 2, "data": "2026-10-10", "estudantes": [1, 2, 3]}</code></dd>
+        <dt>Acesso</dt><dd>gestão e secretaria</dd></dl>
+    <pre>{"canal_exige_termo": true,
+ "nao_se_aplica": {"16anos": "não se aplica: nenhuma criança com 16 anos ou mais"},
+ "liberados": [{"id": 1, "nome": "Alice Fagundes"}],
+ "bloqueados": [{"id": 3, "nome": "Helena Uchoa", "motivo": "autorização revogada em 26/09/2026"}]}</pre></div></section>
+
+<script src="{% static 'core/api.js' %}"></script>
+{% endblock %}

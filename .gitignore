@@ -1,0 +1,31 @@
+# Conteúdo sugerido para o .gitignore do repositório do grupo
+
+# Segredos — nunca versionar
+.env
+.env.local
+
+# Banco local e artefatos do Python
+*.sqlite3
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Documentos do trabalho: contêm RA, RG e CPF — não vão para o GitHub
+*.docx
+*.pdf
+*.xlsx
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Guia pessoal de instalacao, nao pertence ao repositorio
+PASSO-A-PASSO.md
+
+*.zip
+*.csv
+
+staticfiles/

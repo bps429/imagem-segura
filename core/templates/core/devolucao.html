@@ -1,0 +1,82 @@
+{% extends "core/base.html" %}
+{% block titulo %}Devolução de termos{% endblock %}
+{% block conteudo %}
+<h2>{% if pode_gerenciar %}Devolução de termos assinados{% else %}Situação dos termos{% endif %}</h2>
+<p class="legenda">{% if pode_gerenciar %}Registre aqui cada termo que voltar assinado. O papel continua arquivado na unidade; o sistema guarda só a data e quem recebeu.{% else %}Consulta de quais termos das suas turmas já voltaram assinados. Entregue os termos devolvidos à secretaria, que registra a baixa.{% endif %}</p>
+
+{% if pode_gerenciar %}
+<div class="cartao">
+  <h3>Baixa pelo código do rodapé</h3>
+  <form method="post" class="baixa-codigo">
+    {% csrf_token %}
+    <input type="hidden" name="modo" value="codigo">
+    <input type="hidden" name="filtro" value="{{ filtro }}">
+    <div>
+      <label for="codigo">Código impresso no rodapé do termo</label>
+      <input type="text" id="codigo" name="codigo" placeholder="Digite aqui o código (exemplo: SC26-0003)" autocomplete="off" required autofocus>
+    </div>
+    <button class="acao" type="submit">Dar baixa</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="cartao">
+  <h3>{% if pode_gerenciar %}Baixa pela lista da turma{% else %}Termos por turma{% endif %}</h3>
+  {% if not projetos %}
+    <p>Nenhum termo gerado ainda. Gere os termos na aba <strong>Projetos e termos</strong>.</p>
+  {% else %}
+  <form method="get" class="filtros" style="margin-bottom:16px">
+    <div>
+      <label for="fProjeto">Projeto</label>
+      <select id="fProjeto" name="projeto">
+        {% for p in projetos %}<option value="{{ p.pk }}" {% if p.pk|stringformat:"s" == projeto_id %}selected{% endif %}>{{ p.nome }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="fTurma">Turma</label>
+      <select id="fTurma" name="turma">
+        <option value="">Todas as turmas</option>
+        {% for t in turmas %}<option value="{{ t.pk }}" {% if t.pk|stringformat:"s" == turma_id %}selected{% endif %}>{{ t.nome }}</option>{% endfor %}
+      </select>
+    </div>
+    <div style="flex:0;min-width:auto"><button class="acao secundaria" type="submit">Filtrar</button></div>
+  </form>
+
+  <p class="progresso"><strong>{{ devolvidos }} de {{ total }}</strong> termos devolvidos nesta seleção.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="modo" value="lista">
+    <input type="hidden" name="filtro" value="{{ filtro }}">
+    <div class="tabela">
+    <table>
+      <thead><tr><th scope="col"><span class="sr">Marcar</span></th><th scope="col">Código</th><th scope="col">Criança</th><th scope="col">Turma</th><th scope="col">Situação</th></tr></thead>
+      <tbody>
+      {% for t in lista %}
+        <tr {% if t.devolvido_em %}class="devolvido"{% endif %}>
+          <td class="marca">
+            {% if not pode_gerenciar %}{% if t.devolvido_em %}✓{% endif %}
+            {% elif t.devolvido_em %}<input type="checkbox" checked disabled aria-label="{{ t.estudante.nome }}: já devolvido">
+            {% else %}<input type="checkbox" name="termo" value="{{ t.pk }}" id="t{{ t.pk }}">{% endif %}
+          </td>
+          <td><span class="cod">{{ t.codigo }}</span></td>
+          <td><label for="t{{ t.pk }}" style="font-weight:400;margin:0;display:inline">{{ t.estudante.nome }}</label></td>
+          <td>{{ t.estudante.turma.nome }}</td>
+          <td>
+            {% if t.devolvido_em %}<span class="selo ok">Devolvido em {{ t.devolvido_em|date:"d/m/Y" }}</span>
+            {% else %}<span class="selo at">Aguardando</span>{% endif %}
+            {% if t.revogacao %}<span class="selo nao">Revogado</span>{% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" style="text-align:center;color:var(--tinta-fraca);padding:24px">Nenhum termo nesta seleção.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% if pode_gerenciar and total > devolvidos %}<div class="botoes"><button class="acao" type="submit">Salvar devoluções</button></div>{% endif %}
+  </form>
+  {% if pode_gerenciar %}<div class="nota">Marcou por engano? A correção é feita na área administrativa, no termo, apagando a data de devolução. O termo em si nunca é apagado.</div>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

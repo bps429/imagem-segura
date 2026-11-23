@@ -1,0 +1,65 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block titulo %}Antes de postar{% endblock %}
+{% block conteudo %}
+<h2>Verificação antes de publicar</h2>
+<p class="legenda">Art. 18 e Anexo I da Portaria: a conferência é obrigatória antes de qualquer publicação. O sistema diz quem pode aparecer; o checklist confirma o restante; o registro fica guardado como prova de diligência.</p>
+<noscript><div class="mensagem error">Esta tela precisa de JavaScript ativado no navegador.</div></noscript>
+
+<div class="cartao">
+  <h3>1. Sobre a publicação</h3>
+  <div class="campos">
+    <div><label for="fProjeto">Projeto ou atividade</label><select id="fProjeto"><option value="">Carregando…</option></select></div>
+    <div><label for="fCanal">Canal de divulgação</label><select id="fCanal" disabled></select></div>
+    <div><label for="fData">Data da publicação</label><input type="date" id="fData" value="{{ hoje|date:'Y-m-d' }}"></div>
+    <div><label for="fTurma">Turma</label><select id="fTurma" disabled></select></div>
+  </div>
+
+  <fieldset id="caixaCriancas" hidden>
+    <legend>2. Quem aparece na foto</legend>
+    <div class="atalhos"><button type="button" id="btTodas">marcar todas</button><button type="button" id="btNenhuma">desmarcar todas</button></div>
+    <div class="criancas" id="grade"></div>
+  </fieldset>
+  <button class="acao" id="btVerificar" type="button" disabled>Verificar autorizações</button>
+  <p id="aviso" class="legenda" style="margin:10px 0 0" aria-live="polite"></p>
+</div>
+
+<div id="areaResultado" aria-live="polite"></div>
+
+<form method="post" action="{% url 'registrar_publicacao' %}" id="formRegistro" class="cartao" hidden>
+  {% csrf_token %}
+  <h3>3. Checklist institucional (Anexo I) e registro</h3>
+  <input type="hidden" name="projeto" id="rProjeto">
+  <input type="hidden" name="canal" id="rCanal">
+  <input type="hidden" name="data" id="rData">
+  <div id="rEstudantes"></div>
+  <p style="font-size:13.5px;margin:0 0 6px">Antes de qualquer publicação, o servidor responsável deve responder positivamente às perguntas abaixo (Anexo I, texto oficial).</p>
+  <ul class="checklist">
+    {% for n, pergunta, cond in checklist %}
+    {% if n == 6 %}</ul><h3 style="font-size:14.5px;margin:14px 0 4px">Checklist operacional</h3><ul class="checklist">{% endif %}
+    <li {% if cond %}data-cond="{{ cond }}"{% endif %}><label><input type="checkbox" name="item{{ n }}" value="sim" required> <span><strong>{{ n }}.</strong> {{ pergunta }} <em class="nsa" style="color:var(--tinta-fraca)"></em></span></label></li>
+    {% endfor %}
+  </ul>
+  <label for="rFinalidade">Finalidade desta publicação</label>
+  <textarea id="rFinalidade" name="finalidade" required></textarea>
+  <div class="botoes"><button class="acao" type="submit">Registrar publicação</button></div>
+  <div class="nota">Só as crianças liberadas entram no registro. Se alguém da lista bloqueada aparece na foto, retire do enquadramento ou deixe não identificável antes de publicar.</div>
+</form>
+
+<div class="cartao tabela">
+  <h3>Publicações registradas</h3>
+  <table>
+    <thead><tr><th scope="col">Data</th><th scope="col">Projeto</th><th scope="col">Canal</th><th scope="col">Crianças</th><th scope="col">Servidor</th></tr></thead>
+    <tbody>
+    {% for p in publicacoes %}
+      <tr><td>{{ p.data|date:"d/m/Y" }}</td><td>{{ p.projeto.nome }}</td><td>{{ p.canal.nome }}</td><td>{{ p.estudantes.all|length }}</td><td>{{ p.servidor.get_username }}</td></tr>
+    {% empty %}
+      <tr><td colspan="5" style="color:var(--tinta-fraca)">Nenhuma publicação registrada.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div id="appPostar" hidden data-url-projetos="{% url 'api_projetos' %}" data-url-verificar="{% url 'api_verificar' %}"></div>
+<script src="{% static 'core/antes_de_postar.js' %}"></script>
+{% endblock %}

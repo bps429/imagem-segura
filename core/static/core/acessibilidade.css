@@ -1,0 +1,18 @@
+/* Autorizei — barra de acessibilidade (tamanho do texto) e modo de alto contraste */
+/* ---- barra de acessibilidade ---- */
+:root{--zoom:1}
+.zoomavel{zoom:var(--zoom)}
+.barra-acess{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap;background:#0b474d;color:#fff;padding:5px 20px;font-size:13px}
+.barra-acess .rotulo{margin-right:4px;opacity:.9}
+.barra-acess button{width:auto;flex:none;margin:0;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:5px;padding:3px 9px;font:inherit;font-weight:600;cursor:pointer;min-width:32px;min-height:26px}
+.barra-acess button:hover{background:rgba(255,255,255,.15)}
+.barra-acess button[aria-pressed="true"]{background:#fff;color:#0b474d}
+/* ---- alto contraste: fundo preto, texto branco, links e ações em amarelo ---- */
+html.alto-contraste body *:not([vw]):not([vw] *){background-color:#000 !important;color:#fff !important;border-color:#fff !important;box-shadow:none !important}
+html.alto-contraste body{background:#000 !important}
+html.alto-contraste a, html.alto-contraste a *{color:#ff0 !important;text-decoration:underline !important}
+html.alto-contraste button, html.alto-contraste .acao{color:#ff0 !important;border:2px solid #ff0 !important}
+html.alto-contraste .barra-acess button[aria-pressed="true"]{background:#ff0 !important;color:#000 !important}
+html.alto-contraste .barra i{background:#ff0 !important}
+html.alto-contraste :focus-visible{outline:3px solid #ff0 !important}
+html.alto-contraste ::placeholder{color:#ccc !important}

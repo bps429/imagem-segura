@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% block titulo %}Projetos e termos{% endblock %}
+{% block conteudo %}
+<h2>Projetos e termos</h2>
+<p class="legenda">Art. 3º, § 1º: termo genérico de matrícula é proibido. Cada projeto tem termo próprio, com finalidade, canais e prazo. Para cadastrar um projeto novo, use a <a href="{% url 'admin:core_projeto_add' %}">área administrativa</a>.</p>
+<div class="cartao tabela">
+  <table>
+    <thead><tr><th scope="col">Projeto</th><th scope="col">Situação</th><th scope="col">Validade</th><th scope="col">Canais</th><th scope="col">Termos</th></tr></thead>
+    <tbody>
+    {% for p in lista %}
+      <tr>
+        <td><a href="{% url 'projeto' p.pk %}">{{ p.nome }}</a></td>
+        <td>{{ p.get_situacao_display }}</td>
+        <td>{{ p.validade|date:"d/m/Y" }}</td>
+        <td>{% for c in p.canais.all %}{{ c.nome }}{% if not c.ativo %} (inativo){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        <td>{% if p.total %}{{ p.devolvidos }} de {{ p.total }} devolvidos{% else %}<span class="selo at">Nenhum gerado</span>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="vazio" style="text-align:center;color:var(--tinta-fraca);padding:24px">Nenhum projeto cadastrado.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

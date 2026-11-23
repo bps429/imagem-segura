@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Termos — {{ p.nome }}</title>
+<link rel="stylesheet" href="{% static 'core/impressao.css' %}">
+</head>
+<body>
+<header class="barra-impressao">
+  <h1 style="font-size:14px;margin:0;font-weight:600">{{ termos|length }} termo{{ termos|length|pluralize }} · {{ p.nome }}{% if request.GET.pendentes %} · só os não devolvidos{% endif %}</h1>
+  <button type="button" onclick="window.print()">Imprimir</button>
+</header>
+<main>
+
+{% for turma, lista in grupos.items %}
+  {% for t in lista %}
+  <div class="folha"><div class="termo">
+    <div style="text-align:right;font-family:Consolas,monospace;font-size:10px">Termo {{ t.codigo }}</div>
+    <h2>Anexo III<br>Termo de licença de direitos da personalidade, produções pedagógicas e consentimento específico – Estudante</h2>
+    <p><strong>CESSIONÁRIA:</strong> UNIDADE ESCOLAR DA REDE MUNICIPAL DE ENSINO, por intermédio da SECRETARIA MUNICIPAL DE EDUCAÇÃO, com sede no Município de ______________________.</p>
+    <p><strong>CEDENTE (Estudante — representado ou assistido por seu Responsável Legal):</strong><br>
+    Nome do Aluno (a): <u>{{ t.estudante.nome }}</u><br>
+    Data de Nascimento: {% if t.estudante.data_nascimento %}<u>{{ t.estudante.data_nascimento|date:"d/m/Y" }}</u>{% else %}___/___/_____{% endif %} | Escola: <u>{{ unidade.nome }}</u><br>
+    <strong>Representado (a) ou assistido (a) neste ato por seu pai, mãe ou responsável legal:</strong><br>
+    Nome do Responsável: ______________________________________________________<br>
+    Nacionalidade: ____________________ | Estado Civil: ____________________<br>
+    RG nº ______________________ | CPF nº ______________________<br>
+    Residente e Domiciliado (a) em: ____________________________________________<br>
+    CEP: __________________</p>
+    <p><strong>CONSIDERANDO QUE:</strong><br>
+    (I) A Portaria Municipal que regula o uso de imagem de estudantes, amparada pelo ECA Digital, ECA e LGPD, veda expressamente autorizações genéricas colhidas na matrícula (Art. 3º, § 1º);<br>
+    (II) A publicação de imagens de menores exige estrita observância à minimização de dados, proteção integral e segurança contra perfilamento comercial;</p>
+    <p>As PARTES celebram o presente instrumento sob as seguintes cláusulas:</p>
+    <p><strong>CLÁUSULA PRIMEIRA – DO OBJETO E ESCOPO OBRIGATÓRIO (ART. 3º, § 2º)</strong><br>
+    1.1. O presente termo objetiva o consentimento prévio, específico e em destaque para a licença temporária de uso das produções elaboradas pelo estudante, bem como a autorização para uso de imagem, nome e voz, estritamente delimitados abaixo:</p>
+    <div class="quadro">
+      <div><strong>ESPECIFICAÇÃO COMPLEMENTAR DA ATIVIDADE</strong></div>
+      <div><strong>Nome do Projeto/Atividade Pedagógica:</strong> {{ p.nome }}</div>
+      <div><strong>Finalidade Específica do Uso:</strong> {{ p.finalidade }}</div>
+      <div><strong>Canais Institucionais de Divulgação Permitidos:</strong> {% for c in t.canais.all %}{{ c.nome }}{% if c.endereco %} ({{ c.endereco }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+      <div><strong>Prazo de Validade da Autorização:</strong> até {{ t.validade|date:"d/m/Y" }}</div>
+      <div><strong>Responsável pelo Tratamento:</strong> Unidade Escolar / Secretaria Municipal de Educação<br>
+      <strong>Encarregado pelo Tratamento de Dados (DPO) e canal de contato:</strong> {% if unidade.encarregado_dados %}{{ unidade.encarregado_dados }}{% if unidade.contato_encarregado %} — {{ unidade.contato_encarregado }}{% endif %}{% else %}____________________{% endif %} <em>(arts. 23, III, e 41 da Lei nº 13.709/2018)</em></div>
+    </div>
+    <p><strong>CLÁUSULA SEGUNDA – DA PROTEÇÃO DO PATRIMÔNIO E MINIMIZAÇÃO DE DADOS</strong><br>
+    2.1. Tratando-se de estudante menor de idade, não se opera cessão definitiva de direitos autorais patrimoniais, por constituir ato de disposição de patrimônio do incapaz, que ultrapassa os limites da simples administração e depende de prévia autorização judicial, nos termos do art. 1.691 do Código Civil, sendo anulável o ato praticado em desconformidade<br>
+    2.2. A publicação obedecerá à minimização de dados (Art. 5º), evitando-se a exposição de nome completo, rotina e endereço. A menção autoral será realizada em formato compatível com a minimização de dados, mediante crédito coletivo à turma, ao projeto ou à unidade escolar, priorizando o melhor interesse do menor e a segurança do grupo, vedada a renúncia ao direito moral de paternidade da obra, indisponível na forma dos arts. 24, II, e 27 da Lei nº 9.610/1998.</p>
+    <p><strong>CLÁUSULA TERCEIRA – DAS VEDAÇÕES ABSOLUTAS (ECA DIGITAL)</strong><br>
+    3.1. Em cumprimento aos Capítulos III e IV da Portaria Municipal de Uso de Imagem, a CESSIONÁRIA garante que são terminantemente proibidos e vetados:<br>
+    I- A marcação (<em>tagging</em>) de perfis pessoais do estudante ou familiares (Art. 6º);<br>
+    II- O impulsionamento financeiro/pago da publicação para maior alcance (Art. 7º);<br>
+    III- A publicação em tempo real durante excursões ou passeios externos (Art. 8º);<br>
+    IV- A exposição do estudante em situações de sofrimento, vulnerabilidade, atendimento de saúde, conflito ou qualquer situação vexatória (Art. 9º).</p>
+    <p><strong>CLÁUSULA QUARTA – REVOGABILIDADE FACILITADA E ASSISTÊNCIA</strong><br>
+    4.1. Nos termos do Art. 3º, § 4º da Portaria Municipal de Uso de Imagem, este consentimento poderá ser revogado a qualquer tempo pelo Responsável Legal, por manifestação apresentada por qualquer meio à Unidade Escolar ou ao encarregado pelo tratamento de dados, mediante procedimento gratuito e facilitado, na forma do art. 8º, § 5º, da Lei nº 13.709/2018. Recebida a revogação, a CESSIONÁRIA interromperá novas publicações e envidará esforços para a célere remoção dos conteúdos digitais indexados sob seu controle direto.<br>
+    4.2. Em conformidade com o Art. 3º, § 3º, tratando-se de adolescente com idade igual ou superior a dezesseis anos, este termo deverá ser assinado também pelo próprio estudante, assistido por seu responsável, assegurada sua oitiva e concordância.<br>
+    4.3. Sobrevindo incidente de segurança que possa acarretar risco ou dano relevante aos titulares, a CESSIONÁRIA promoverá a comunicação à Autoridade Nacional de Proteção de Dados e aos titulares, na forma do art. 48 da Lei nº 13.709/2018, indicando as medidas adotadas para reverter ou mitigar os efeitos do incidente.</p>
+    <p style="margin-top:18px">______________________, _____/_____/ {{ ano }}.</p>
+    <p style="margin-top:30px">____________________________________<br>
+    <strong>Assinatura do Pai, Mãe ou Responsável Legal</strong><br>
+    <strong>Assinatura do Estudante</strong> <em>(Obrigatória apenas se possuir 16 anos completos ou mais)</em></p>
+    <div class="rodape"><span>Termo {{ t.codigo }}</span><span>{{ p.local_arquivo }}</span></div>
+  </div></div>
+  {% endfor %}
+
+  <div class="folha">
+    <h2 style="font-size:17px">Folha de entrega e devolução — {{ turma }}</h2>
+    <p class="miudo">Projeto: <strong>{{ p.nome }}</strong> · Validade até {{ p.validade|date:"d/m/Y" }}{% if p.local_arquivo %} · Arquivar em: {{ p.local_arquivo }}{% endif %}</p>
+    <table>
+      <thead><tr><th>Código</th><th>Criança</th><th style="width:90px">Entregue em</th><th style="width:90px">Devolvido em</th><th style="width:90px">Visto</th></tr></thead>
+      <tbody>{% for t in lista %}<tr><td class="cod">{{ t.codigo }}</td><td>{{ t.estudante.nome }}</td><td></td><td></td><td></td></tr>{% endfor %}</tbody>
+    </table>
+    <p class="miudo" style="margin-top:10px">Os termos devolvidos têm baixa pelo código, no sistema, sem digitar nomes.</p>
+  </div>
+{% empty %}
+  <div class="folha vazio">Nenhum termo para imprimir nesta seleção.</div>
+{% endfor %}
+</main>
+</body>
+</html>

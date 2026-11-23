@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar | Autorizei</title>
+<link rel="stylesheet" href="{% static 'core/login.css' %}">
+<link rel="stylesheet" href="{% static 'core/acessibilidade.css' %}">
+</head>
+<body>
+<div style="position:fixed;top:0;left:0;right:0">{% include "core/_acessibilidade.html" %}</div>
+<main class="zoomavel">
+  <h1>Autorizei</h1>
+  <p>Gestão Escolar de Autorizações de Uso de Imagem · Unidade Modelo</p>
+  {% if form.errors %}<div class="erro" role="alert">Usuário ou senha incorretos.</div>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="id_username">Usuário</label>
+    <input type="text" name="username" id="id_username" autocomplete="username" required autofocus>
+    <label for="id_password">Senha</label>
+    <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+    <button type="submit">Entrar</button>
+  </form>
+</main>
+</body>
+</html>
